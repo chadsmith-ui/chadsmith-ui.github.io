@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>32-Bit Transistor Adder - Chad Smith</title>
+<title>Reduced RISCV Processor - Chad Smith</title>
 <meta name="description" content="Chad Smith - Physics + ECE at UC Berkeley. Robotics and hardware projects.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
@@ -17,22 +17,33 @@
 
 <article class="post">
   <a class="back" href="../projects.html">&larr; All projects</a>
-  <h1>32-Bit Transistor Adder</h1>
+  <h1>Reduced RISCV Processor</h1>
   <p class="meta">Digital logic · Upcoming</p>
-  <img class="cover" src="../images/transistor-adder.jpg" alt="32-Bit Transistor Adder" loading="lazy" onerror="this.onerror=null;this.src='../images/placeholder.svg'">
+  <img class="cover" src="../images/transistor-adder.jpg" alt="Reduced RISCV Processor" loading="lazy" onerror="this.onerror=null;this.src='../images/placeholder.svg'">
   
 <h2>Overview</h2>
-<p>A 32-bit adder built entirely from discrete transistors and jumper wire on breadboards, with no logic chips. The goal is to build up from single transistors to logic gates, then to a one-bit full adder, then chain 32 of those together, so every level of abstraction behind an <code>add</code> instruction is something I wired myself.</p>
+<p> A processor running a reduced RISC-V language I designed myself. I CADed in logism, and am in the process of constructing this massive build in the physical world using nothing but NMOS transistors, resitors, breadboards, and wires. Stay tuned for the final build! <code>add</code> instruction is something I wired myself.</p>
+<p>One of the most important ideas in cmputer architecture is abstraction, and this project says to hell with that! Everything from the D-flip-flops to the NOR gates to the reset
+protocal is built with nothing but resistors, NMOS transistors, and wires. Don't belive me? Check out the file on my github! (100% written by me, no AI)</p>
 <h2>Design</h2>
 <ul>
-<li><strong>Gates:</strong> <span class="todo">transistor type (e.g. 2N3904/2N2222), logic family, resistor values.</span></li>
-<li><strong>Full adder:</strong> <span class="todo">gate-level design of one bit: sum and carry-out from A, B and carry-in.</span></li>
-<li><strong>32-bit chain:</strong> <span class="todo">how the carry passes from bit to bit (ripple-carry or other), and how inputs are set (DIP switches?) and outputs read (LEDs?).</span></li>
+<li><strong>Gates:</strong> 2N7000 NMOS MOFSET</li>
+<li><strong>Specs:</strong> 32 bytes of instruction memory, 5 8-bit registers (unsigned: 0-255, reg[0] = 0, 3 functional registers + accumulator</li>
+<li><strong>Data FLow:</strong> PC->IMEM->Control Logic->RegFile->ALU->ACC->WriteBack</li>
 </ul>
 <h2>Build log</h2>
-<p class="todo">Photos, transistor count, how many breadboards, what went wrong while wiring.</p>
-<h2>Testing</h2>
-<p class="todo">How you verified it: test cases, carry-propagation delay you measured on a scope, etc.</p>
+<p>I first built a rough schematic on everyone's favorite CADing software, Minecraft, then built a more sohpisticated version using Logism. This gave me a rough count of the amount of parts I'd need, so those are ordered and on the way. I expect the physical processor to be ~4x6 feet
+in size, running up to 32 lines of my reduced RISC-V program. I chose RISC-V as I'm very familiar with the language and its processor having been a teaching intern for 61C at Berkeley. A standad RISC-V processor can use tens of thousands (or even millions for multi-core) of transistors. And although I was looking forward to individually placing each
+transistor, I had to cut back on the design as to not spend the next two years of my life on this project. I captured the essence of the orginial processor, with essentially the same data flow plus the accumulator I added
+in place of memory (don't get me started) in order to cut down drastically on the RegFile transistors and instruction size.</p>
+<p>I learned a lot about hardware design from this project. My first time working with logism was when I took 61C as a student last summer. We had to complete parts of a single-stage
+RISC-V processor, and I remember peaking at the RegFile thinking 'wow, thank god I don't have to do this.' ...I did this. Not even with built in registers and gates, but with ones I made
+from the ground up with transistors. Admittedly, I had to look up the design for the D-latch, and compared the optimised solutions against the gates I made to make sure I wasn't about to
+place 200 unnecessary transistors.</p>
+
+<p>**AI Disclosure: I used AI to help me make a rough first draft of the architecture to be in the ball park of ~1,000 transistors. I didn't know how big/small 1,000 transistors would be,
+so AI helped me with this initial reduction (suggesting register sizes, removing instructions, etc). Additionally, I used AI to give me the schematic for the 5-32 decoder used in the instruction memory. Apart
+from that, everything else is completely human.</p>
 
 </article>
 </main>
