@@ -18,32 +18,32 @@
 <article class="post">
   <a class="back" href="../projects.html">&larr; All projects</a>
   <h1>Reduced RISCV Processor</h1>
-  <p class="meta">Digital logic · Upcoming</p>
+  <p class="meta">Digital logic · In progress</p>
   <img class="cover" src="../images/transistor-adder.jpg" alt="Reduced RISCV Processor" loading="lazy" onerror="this.onerror=null;this.src='../images/logism-processor.jpg'">
   
 <h2>Overview</h2>
-<p> A processor running a reduced RISC-V language I designed myself. I CADed in logism, and am in the process of constructing this massive build in the physical world using nothing but NMOS transistors, resitors, breadboards, and wires. Stay tuned for the final build! <code>add</code> instruction is something I wired myself.</p>
+<p> A processor running a reduced RISC-V language I designed myself. I CADed in logism, and am in the process of constructing this massive build in the physical world using nothing but NMOS transistors, resitors, breadboards, and wires. Stay tuned for the final build!</p>
 <p>One of the most important ideas in cmputer architecture is abstraction, and this project says to hell with that! Everything from the D-flip-flops to the NOR gates to the reset
-protocal is built with nothing but resistors, NMOS transistors, and wires. Don't belive me? Check out the file on my github! (100% written by me, no AI)</p>
+protocol is built with nothing but resistors, NMOS transistors, and wires. Don't belive me? Check out the file on my github! (100% written by me, no AI)</p>
 <h2>Design</h2>
 <ul>
 <li><strong>Gates:</strong> 2N7000 NMOS MOFSET</li>
-<li><strong>Specs:</strong> 32 bytes of instruction memory, 5 8-bit registers (unsigned: 0-255, reg[0] = 0, 3 functional registers + accumulator</li>
+<li><strong>Specs:</strong> 32 bytes of instruction memory, 1 5-bit register and 5 8-bit registers (unsigned: 0-255, reg[0] = 0, 3 functional registers + accumulator</li>
 <li><strong>Data FLow:</strong> PC->IMEM->Control Logic->RegFile->ALU->ACC->WriteBack</li>
 </ul>
 <h2>Build log</h2>
 <p>I first built a rough schematic on everyone's favorite CADing software, Minecraft, then built a more sohpisticated version using Logism. This gave me a rough count of the amount of parts I'd need, so those are ordered and on the way. I expect the physical processor to be ~4x6 feet
-in size, running up to 32 lines of my reduced RISC-V program. I chose RISC-V as I'm very familiar with the language and its processor having been a teaching intern for 61C at Berkeley. A standad RISC-V processor can use tens of thousands (or even millions for multi-core) of transistors. And although I was looking forward to individually placing each
+in size, running up to 32 lines in any given program (see README on my github page to learn how to program it!). I chose RISC-V as I'm very familiar with the language and its processor having been a teaching intern for 61C at Berkeley. A standad RISC-V processor can use tens of thousands (or even millions for multi-core) of transistors. And although I was REALLY looking forward to individually placing each
 transistor, I had to cut back on the design as to not spend the next two years of my life on this project. I captured the essence of the orginial processor, with essentially the same data flow plus the accumulator I added
 in place of memory (don't get me started) in order to cut down drastically on the RegFile transistors and instruction size.</p>
 <p>I learned a lot about hardware design from this project. My first time working with logism was when I took 61C as a student last summer. We had to complete parts of a single-stage
-RISC-V processor, and I remember peaking at the RegFile thinking 'wow, thank god I don't have to do this.' ...I did this. Not even with built in registers and gates, but with ones I made
-from the ground up with transistors. Admittedly, I had to look up the design for the D-latch, and compared the optimised solutions against the gates I made to make sure I wasn't about to
+RISC-V processor, and I remember peaking at the RegFile thinking 'wow, thank god I don't have to do this.' ...I did this. Not even with built-in registers and gates, but with ones I made
+from the ground up using transistors only. Admittedly, I had to look up the design for the D-latch, and compared the optimised solutions against the gates I made to make sure I wasn't about to
 place 200 unnecessary transistors.</p>
 
 <p>**AI Disclosure: I used AI to help me make a rough first draft of the architecture to be in the ball park of ~1,000 transistors. I didn't know how big/small 1,000 transistors would be,
 so AI helped me with this initial reduction (suggesting register sizes, removing instructions, etc). Additionally, I used AI to give me the schematic for the 5-32 decoder used in the instruction memory. Apart
-from that, everything else is completely human.</p>
+from that, everything else is entirely human.</p>
 
 </article>
 </main>
