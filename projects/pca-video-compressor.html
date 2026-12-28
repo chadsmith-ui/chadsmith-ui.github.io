@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Upcoming - Chad Smith</title>
+<title>PCA Video Compressor - Chad Smith</title>
 <meta name="description" content="Chad Smith - Physics + ECE at UC Berkeley. Robotics and hardware projects.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
@@ -19,7 +19,6 @@
   <a class="back" href="../projects.html">&larr; All projects</a>
   <h1>PCA Video Compressor</h1>
   <p class="meta">Software · Linear algebra</p>
-  <img class="cover" src="../images/pca-video-compressor.jpg" alt="PCA Video Compressor" loading="lazy" onerror="this.onerror=null;this.src='../images/placeholder.svg'">
 
 <h2>Overview</h2>
 <p>A live video compressor written in Python with OpenCV and NumPy. Every frame from my webcam is converted to a 320&times;240 grayscale image, compressed with Principal Component Analysis (PCA), and reconstructed in real time. A slider sets what percent of the principal components to keep, and the compressed video plays directly under the original so you can watch the quality change as you drag it.</p>
@@ -41,12 +40,15 @@
 <h2>Why PCA works</h2>
 <p>PCA rotates the coordinate system to line up with the directions the data actually varies along. Keeping one Cartesian axis throws away a lot of information, while keeping the first principal axis keeps almost all of it:</p>
 <figure>
-  <video src="../images/pca-demo.jpg" autoplay muted loop playsinline style="width:100%;max-width:360px;margin:0 auto;display:block;"></video>
+  <video src="../images/pca-axes.mp4" autoplay muted loop playsinline style="width:100%;max-width:360px;margin:0 auto;display:block;"></video>
   <figcaption>Same point cloud in two bases: keeping only x retains 78% of the energy, keeping only PC1 retains 97%.</figcaption>
 </figure>
 
 <h2>Demo</h2>
-![demo](pca-demo.jpg)
+<figure>
+  <img src="../images/pca-demo.jpg" alt="Original photo on top, PCA reconstruction below">
+  <figcaption>Top: original photo. Bottom: PCA reconstruction from a fraction of the principal components.</figcaption>
+</figure>
 
 </article>
 </main>
