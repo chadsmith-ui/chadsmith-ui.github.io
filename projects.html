@@ -7,6 +7,22 @@
 <meta name="description" content="Chad Smith - Physics + ECE at UC Berkeley. Robotics and hardware projects.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+/* Cursor spotlight: images are grayscale, color shows within a radius of the cursor */
+.reveal { position: relative; }
+.reveal img.base { filter: grayscale(1); }
+.reveal img.color {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: radial-gradient(circle var(--r, 170px) at var(--x, -9999px) var(--y, -9999px), #000 45%, transparent 100%);
+          mask-image: radial-gradient(circle var(--r, 170px) at var(--x, -9999px) var(--y, -9999px), #000 45%, transparent 100%);
+  pointer-events: none;
+}
+.card:hover img { opacity: 1; }
+@media (hover: none) {               /* phones/tablets: no cursor, so show full color */
+  .reveal img.base { filter: none; }
+  .reveal img.color { display: none; }
+}
+</style>
 </head>
 <body>
 <header>
@@ -21,5 +37,39 @@
   <div class="nav"><a href="index.html" class="">Home</a><a href="projects.html" class="active">Projects</a></div>
   <p><strong>Contact me:</strong> <a href="mailto:chad.smith@berkeley.edu">chad.smith@berkeley.edu</a></p>
 </footer>
+<script>
+// Cursor spotlight: wrap each project image with a grayscale base and a color copy masked around the cursor
+(function () {
+  const layers = [];
+  document.querySelectorAll('.card img').forEach(img => {
+    const wrap = document.createElement('div');
+    wrap.className = 'reveal';
+    img.parentNode.insertBefore(wrap, img);
+    wrap.appendChild(img);
+    img.classList.add('base');
+    const color = img.cloneNode(true);
+    color.classList.remove('base');
+    color.classList.add('color');
+    color.alt = '';
+    color.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(color);
+    layers.push(color);
+  });
+
+  let mx = -9999, my = -9999, queued = false;
+  function update() {
+    queued = false;
+    layers.forEach(el => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--x', (mx - r.left) + 'px');
+      el.style.setProperty('--y', (my - r.top) + 'px');
+    });
+  }
+  function schedule() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+  window.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; schedule(); });
+  window.addEventListener('scroll', schedule, { passive: true });
+  document.addEventListener('pointerleave', () => { mx = my = -9999; schedule(); });
+})();
+</script>
 </body>
 </html>
