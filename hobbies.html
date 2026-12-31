@@ -8,24 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Cursor spotlight: images are a black-and-white dot grid; smooth color shows within a radius of the cursor */
-.reveal { position: relative; }
-.reveal img.base { visibility: hidden; }
-.reveal canvas.pix {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none;
-}
-.reveal img.color {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  -webkit-mask-image: linear-gradient(transparent, transparent);
-          mask-image: linear-gradient(transparent, transparent);
-  pointer-events: none;
-}
-.card:hover img { opacity: 1; }
-@media (hover: none) {               /* phones/tablets: no cursor, so show the normal image */
-  .reveal img.base { visibility: visible; }
-  .reveal canvas.pix, .reveal img.color { display: none; }
-}
+.hobby-intro { padding-top: 8px; color: var(--muted); }
+.caption { font-size: 15px; color: var(--muted); margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -42,96 +26,5 @@
   <div class="nav"><a href="index.html" class="">Home</a><a href="projects.html" class="">Projects</a><a href="hobbies.html" class="active">Hobbies</a></div>
   <p><strong>Contact me:</strong> <a href="mailto:chad.smith@berkeley.edu">chad.smith@berkeley.edu</a></p>
 </footer>
-<script>
-// Cursor spotlight: each image is shown as a black-and-white dot grid; a smooth color copy is revealed around the cursor
-(function () {
-  const RADIUS = 286;   // px, size of the color circle
-  const CELL = 7;      // px between dot centers (smaller = finer grid)
-  const DOT = 1.15;    // dot size at full black (1 = dots just touch, higher = more overlap)
-  const layers = [];
-
-  function drawPixels(img, canvas) {
-    if (!img.naturalWidth) return;
-    const box = img.getBoundingClientRect();
-    if (!box.width) return;
-    const dpr = window.devicePixelRatio || 1;
-    const cols = Math.ceil(box.width / CELL), rows = Math.ceil(box.height / CELL);
-    // 1. shrink the image to one sample per dot, cropped like object-fit: cover
-    const tiny = document.createElement('canvas');
-    tiny.width = cols; tiny.height = rows;
-    const t = tiny.getContext('2d');
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const scale = Math.max(cols / iw, rows / ih);
-    const sw = cols / scale, sh = rows / scale;
-    t.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, cols, rows);
-    let data;
-    try { data = t.getImageData(0, 0, cols, rows).data; } catch (e) { return; }
-    // 2. draw a black dot per sample, bigger where the image is darker
-    canvas.width = Math.round(box.width * dpr);
-    canvas.height = Math.round(box.height * dpr);
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, box.width, box.height);
-    ctx.fillStyle = '#000';
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const i = (y * cols + x) * 4;
-        const a = data[i + 3] / 255;
-        const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-        const dark = (1 - lum) * a;
-        const r = (CELL / 2) * DOT * Math.sqrt(dark);
-        if (r < 0.4) continue;
-        ctx.beginPath();
-        ctx.arc(x * CELL + CELL / 2, y * CELL + CELL / 2, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-
-  document.querySelectorAll('.card img').forEach(img => {
-    img.removeAttribute('loading');
-    const wrap = document.createElement('div');
-    wrap.className = 'reveal';
-    img.parentNode.insertBefore(wrap, img);
-    wrap.appendChild(img);
-    img.classList.add('base');
-
-    const canvas = document.createElement('canvas');
-    canvas.className = 'pix';
-    canvas.setAttribute('aria-hidden', 'true');
-    wrap.appendChild(canvas);
-
-    const color = img.cloneNode(true);
-    color.classList.remove('base');
-    color.classList.add('color');
-    color.alt = '';
-    color.setAttribute('aria-hidden', 'true');
-    color.onerror = function () { this.onerror = null; this.src = 'images/placeholder.svg'; };
-    wrap.appendChild(color);
-    layers.push(color);
-
-    const redraw = () => drawPixels(img, canvas);
-    img.addEventListener('load', redraw);
-    if (img.complete) redraw();
-    window.addEventListener('resize', redraw);
-  });
-
-  let mx = -9999, my = -9999, queued = false;
-  function update() {
-    queued = false;
-    layers.forEach(el => {
-      const r = el.getBoundingClientRect();
-      const m = 'radial-gradient(circle ' + RADIUS + 'px at ' + (mx - r.left) + 'px ' + (my - r.top) + 'px, #000 45%, transparent 100%)';
-      el.style.webkitMaskImage = m;
-      el.style.maskImage = m;
-    });
-  }
-  function schedule() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-  window.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; schedule(); });
-  window.addEventListener('scroll', schedule, { passive: true });
-  document.addEventListener('pointerleave', () => { mx = my = -9999; schedule(); });
-})();
-</script>
 </body>
 </html>
