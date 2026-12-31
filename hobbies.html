@@ -8,21 +8,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Cursor spotlight: images are grayscale, color shows within a radius of the cursor */
+/* Cursor spotlight: images are pixelated + grayscale; smooth color shows within a radius of the cursor */
 .reveal { position: relative; }
-.reveal img.base { filter: grayscale(1); }
+.reveal img.base { visibility: hidden; }
+.reveal canvas.pix {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  filter: grayscale(1); pointer-events: none;
+}
 .reveal img.color {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  -webkit-mask-image: radial-gradient(circle var(--r, 170px) at var(--x, -9999px) var(--y, -9999px), #000 45%, transparent 100%);
-          mask-image: radial-gradient(circle var(--r, 170px) at var(--x, -9999px) var(--y, -9999px), #000 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(transparent, transparent);
+          mask-image: linear-gradient(transparent, transparent);
   pointer-events: none;
 }
 .card:hover img { opacity: 1; }
-.hobby-intro { padding-top: 8px; color: var(--muted); }
-.caption { font-size: 15px; color: var(--muted); margin-top: 6px; }
-@media (hover: none) {               /* phones/tablets: no cursor, so show full color */
-  .reveal img.base { filter: none; }
-  .reveal img.color { display: none; }
+@media (hover: none) {               /* phones/tablets: no cursor, so show the normal image */
+  .reveal img.base { visibility: visible; }
+  .reveal canvas.pix, .reveal img.color { display: none; }
 }
 </style>
 </head>
@@ -41,22 +44,54 @@
   <p><strong>Contact me:</strong> <a href="mailto:chad.smith@berkeley.edu">chad.smith@berkeley.edu</a></p>
 </footer>
 <script>
-// Cursor spotlight: wrap each project image with a grayscale base and a color copy masked around the cursor
+// Cursor spotlight: each image is shown pixelated + grayscale; a smooth color copy is revealed around the cursor
 (function () {
+  const RADIUS = 220;   // px, size of the color circle
+  const BLOCKS = 24;    // pixel blocks across each image (smaller = chunkier)
   const layers = [];
+
+  function drawPixels(img, canvas) {
+    if (!img.naturalWidth) return;
+    const box = img.getBoundingClientRect();
+    const aspect = (box.height || 1) / (box.width || 1);
+    canvas.width = BLOCKS;
+    canvas.height = Math.max(1, Math.round(BLOCKS * aspect));
+    // crop like object-fit: cover
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const scale = Math.max(canvas.width / iw, canvas.height / ih);
+    const sw = canvas.width / scale, sh = canvas.height / scale;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, canvas.width, canvas.height);
+  }
+
   document.querySelectorAll('.card img').forEach(img => {
+    img.removeAttribute('loading');
     const wrap = document.createElement('div');
     wrap.className = 'reveal';
     img.parentNode.insertBefore(wrap, img);
     wrap.appendChild(img);
     img.classList.add('base');
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'pix';
+    canvas.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(canvas);
+
     const color = img.cloneNode(true);
     color.classList.remove('base');
     color.classList.add('color');
     color.alt = '';
     color.setAttribute('aria-hidden', 'true');
+    color.onerror = function () { this.onerror = null; this.src = 'images/placeholder.svg'; };
     wrap.appendChild(color);
     layers.push(color);
+
+    const redraw = () => drawPixels(img, canvas);
+    img.addEventListener('load', redraw);
+    if (img.complete) redraw();
+    window.addEventListener('resize', redraw);
   });
 
   let mx = -9999, my = -9999, queued = false;
@@ -64,8 +99,9 @@
     queued = false;
     layers.forEach(el => {
       const r = el.getBoundingClientRect();
-      el.style.setProperty('--x', (mx - r.left) + 'px');
-      el.style.setProperty('--y', (my - r.top) + 'px');
+      const m = 'radial-gradient(circle ' + RADIUS + 'px at ' + (mx - r.left) + 'px ' + (my - r.top) + 'px, #000 45%, transparent 100%)';
+      el.style.webkitMaskImage = m;
+      el.style.maskImage = m;
     });
   }
   function schedule() { if (!queued) { queued = true; requestAnimationFrame(update); } }
